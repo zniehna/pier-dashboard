@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" version="2.0">
+  <channel>
+    <title>Die Nachrichten</title>
+    <pubDate>Thu, 05 Nov 2026 19:38:33 +0100</pubDate>
+    <item>
+      <title>Die Nachrichten vom 05.11.2026, 19:00 Uhr</title>
+      <pubDate>Thu, 05 Nov 2026 19:00:00 +0100</pubDate>
+      <itunes:duration>04:55</itunes:duration>
+      <enclosure url="https://podcast-mp3.dradio.de/podcast/2026/11/05/nachrichten_1900.mp3?refId=nachrichten-108" length="4935032" type="audio/mpeg" />
+    </item>
+    <item>
+      <title><![CDATA[Die Nachrichten vom 05.11.2026, 19:59 Uhr & mehr]]></title>
+      <pubDate>Thu, 05 Nov 2026 19:59:59 +0100</pubDate>
+      <itunes:duration>10:00</itunes:duration>
+      <enclosure url="https://podcast-mp3.dradio.de/podcast/2026/11/05/nachrichten_1959.mp3?refId=nachrichten-108&amp;x=1" length="9807182" type="audio/mpeg" />
+    </item>
+    <item>
+      <title>Fremde Adresse (darf nie ausgeliefert werden)</title>
+      <pubDate>Thu, 05 Nov 2026 23:00:00 +0100</pubDate>
+      <enclosure url="https://evil.example/nachrichten.mp3" length="1" type="audio/mpeg" />
+    </item>
+    <item>
+      <title>Kein Audio</title>
+      <pubDate>Fri, 06 Nov 2026 08:00:00 +0100</pubDate>
+    </item>
+    <item>
+      <title>Unverschlüsselt (nicht erlaubt)</title>
+      <pubDate>Fri, 06 Nov 2026 09:00:00 +0100</pubDate>
+      <enclosure url="http://podcast-mp3.dradio.de/podcast/x.mp3" length="1" type="audio/mpeg" />
+    </item>
+  </channel>
+</rss>

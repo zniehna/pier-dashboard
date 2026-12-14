@@ -1,0 +1,15 @@
+data/
+node_modules/
+test/
+.git
+.github
+AGENTS.md
+CLAUDE.md
+Dockerfile
+compose.yml
+README.md
+docs/
+CHANGELOG.md
+SECURITY.md
+THIRD-PARTY-NOTICES.md
+README.de.md

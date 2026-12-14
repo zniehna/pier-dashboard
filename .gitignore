@@ -1,0 +1,12 @@
+data/
+node_modules/
+
+# Zugangsdaten (z. B. .env-proxmox) gehören nie ins Repo
+.env
+.env.*
+.env-*
+*.env
+
+# Notes for AI tools, not part of the project
+AGENTS.md
+CLAUDE.md

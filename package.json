@@ -1,0 +1,16 @@
+{
+  "name": "pier-dashboard",
+  "version": "0.1.0",
+  "description": "Pier: a small self-hosted link dashboard with editing right in the UI",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node --test \"test/*.test.js\""
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "language": "auto",
+  "title": "Pier",
+  "theme": "auto",
+  "accent": "#5eb0ef",
+  "searchEngine": "https://duckduckgo.com/?q=%s",
+  "newTab": false,
+  "showClock": true,
+  "timeZone": "Europe/Berlin",
+  "monochromeIcons": false,
+  "newsButton": true,
+  "showStatus": true,
+  "feedColumns": 3,
+  "feedRows": 5,
+  "fontFamily": "system",
+  "fontSize": 13,
+  "allowedHosts": ""
+}

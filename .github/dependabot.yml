@@ -1,0 +1,15 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    ignore:
+      # Node: only move to a new major version on purpose, and only to an LTS release
+      # (even numbers once they reach LTS, e.g. 26 -> 28), never to "Current" releases.
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]

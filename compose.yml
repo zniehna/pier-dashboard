@@ -1,0 +1,40 @@
+# Pier: start with `docker compose up -d` (or `podman compose up -d`).
+# Update: `docker compose pull && docker compose up -d`
+name: pier   # fixed project name: the volume is always called pier_pier-data
+services:
+  pier:
+    # Prebuilt multi-arch image (amd64, arm64), published on every release.
+    # `latest` follows the newest release; use e.g. `0.2` to stay on a minor version.
+    image: ghcr.io/zniehna/pier-dashboard:latest
+    container_name: pier
+    restart: unless-stopped
+    ports:
+      # Reachable on the home network. Behind a reverse proxy on the same
+      # machine, prefer "127.0.0.1:5005:5005".
+      - "5005:5005"
+    # environment:
+    #   # Choose the setup code for the first sign-in yourself (at least
+    #   # 8 characters). Otherwise a random code is written to the log:
+    #   # `docker compose logs pier`.
+    #   SETUP_CODE: "change-me"
+    #   # Only set this if a reverse proxy sits in front (see README):
+    #   TRUSTED_PROXIES: "172.18.0.1"
+    volumes:
+      # Database and settings. Backup: the volume `pier-data`, or use a bind
+      # mount ("./data:/data"; the folder must belong to UID 1000).
+      - pier-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5005/healthz').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+
+volumes:
+  pier-data:
