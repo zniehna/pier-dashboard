@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- README: added a note that the project is developed with AI assistance.
+
 ## 0.2.2 (2026-12-14)
 
 - The news button setting is now a choice: Automatic (on for the German interface), Always on, Off. This also

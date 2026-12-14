@@ -184,3 +184,10 @@ Docker (Container-Einstellung `nesting=1,keyctl=1`, 512 MB RAM reichen).
 ```sh
 npm test
 ```
+
+## Entwicklung mit KI
+
+Pier wurde mit Unterstützung von KI entwickelt (Claude Code von Anthropic). Der Betreuer entscheidet, was gebaut
+wird, prüft jede Änderung im Browser, und die automatischen Tests laufen bei jedem Push. Behandle es wie jedes
+junge Projekt: Lies die [Sicherheitshinweise](#sicherheit) und melde Probleme über die
+[Sicherheitsrichtlinie](SECURITY.md) oder als Issue.

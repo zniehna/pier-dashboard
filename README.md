@@ -177,3 +177,10 @@ The recommended way is the included `compose.yml`. On Proxmox it runs well in a 
 ```sh
 npm test
 ```
+
+## AI assistance
+
+Pier was developed with the help of AI (Claude Code by Anthropic). The maintainer decides what is built, tests
+every change in the browser, and the automated test suite runs on every push. Treat it like any other young
+project: read the [security notes](#security) and report problems through the
+[security policy](SECURITY.md) or as an issue.

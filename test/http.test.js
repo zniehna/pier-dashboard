@@ -285,7 +285,12 @@ test('Schreibende Anfragen: nur mit Header und eigenem Origin', async () => {
   assert.equal(foreign.status, 403);
   const own = await call('POST', '/api/apps', { cookie: state.admin, body, headers: { Origin: base } });
   assert.equal(own.status, 200);
-  assert.equal((await call('POST', '/api/apps', { cookie: state.admin, raw: 'x'.repeat(3 * 1024 * 1024), headers: { 'Content-Type': 'application/json' } })).status, 413);
+  // Zu große Anfrage: Der Server antwortet 413 und schließt die Verbindung. Je nach Zeitablauf sieht der Client
+  // die Antwort oder nur den Verbindungsabbruch (EPIPE/ECONNRESET); beides heißt „abgelehnt“.
+  const big = await call('POST', '/api/apps', { cookie: state.admin, raw: 'x'.repeat(3 * 1024 * 1024), headers: { 'Content-Type': 'application/json' } })
+    .then((r) => r.status, (err) => (['EPIPE', 'ECONNRESET', 'UND_ERR_SOCKET'].includes(err.cause?.code) ? 413 : Promise.reject(err)));
+  assert.equal(big, 413);
+  assert.equal((await call('GET', '/api/state', { cookie: state.admin })).status, 200); // Server läuft weiter
 });
 
 test('Zurücksetzen, Abmelden und Löschen', async () => {
