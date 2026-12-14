@@ -263,7 +263,7 @@
   "settings.managePages": "Manage pages …",
   "settings.mono": "Single-colour (monochrome) icons",
   "settings.newTab": "Open links in a new tab",
-  "settings.newsBtn": "Button for the news (Deutschlandfunk, German radio)",
+  "settings.newsBtn": "News button (Deutschlandfunk, German radio)",
   "settings.noteKey": "Note (key N)",
   "settings.openNote": "Open note …",
   "settings.search": "Web search",
@@ -310,5 +310,8 @@
   "val.timeZone": "{label} is invalid (e.g. Europe/Berlin or auto)",
   "val.tooLong": "{label} is too long",
   "val.tooLongMax": "{label} is too long (max. {max} characters)",
-  "val.username": "User name: 3–32 characters, only letters, digits, dot, hyphen and underscore"
+  "val.username": "User name: 3–32 characters, only letters, digits, dot, hyphen and underscore",
+  "settings.news.auto": "Automatic (on for the German interface)",
+  "settings.news.true": "Always on",
+  "settings.news.false": "Off"
 }

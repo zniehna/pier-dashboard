@@ -79,7 +79,7 @@ antwortet der Server mit `421`. Beim ersten Einrichten per IP-Adresse oder `loca
 - **Nachrichten-Knopf:** Der Knopf „DLF“ links neben der Suche (am Handy nur das Symbol) spielt die neueste
   Nachrichtensendung des Deutschlandfunks (5–10 Minuten, Quelle: offizieller Podcast „Die Nachrichten“, auf Deutsch).
   Der Server liest nur den kleinen Feed; das Audio lädt dein Browser direkt vom Sender. Standardmäßig erscheint er nur bei deutscher
-  Oberfläche; in den Einstellungen lässt er sich ein- oder ausschalten.
+  Oberfläche; in den Einstellungen wählst du Automatisch, Immer an oder Aus.
 - **Nachrichten-Feeds:** Eigener Bereich „Nachrichten“ auf jeder Seite (im Bearbeiten-Modus mit „＋ Feed“). RSS- und
   Atom-Feeds erscheinen als Karten mit scrollbarer Liste; Spalten (höchstens) und sichtbare Meldungen stellst du in
   den Einstellungen ein (Standard 3 und 5), auf schmalen Bildschirmen werden es automatisch weniger Spalten. Feeds

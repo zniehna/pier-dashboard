@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.2 (2026-12-14)
+
+- The news button setting is now a choice: Automatic (on for the German interface), Always on, Off. This also
+  lets you return to Automatic after an explicit choice.
+
 ## 0.2.1 (2026-12-14)
 
 - The news button (Deutschlandfunk, German) is now on by default only when the interface language is German. The

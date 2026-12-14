@@ -984,7 +984,11 @@ function openSettings() {
   const feedRows = el('input', { id: 'setting-feedRows', name: 'feedRows', class: 'field', type: 'number', min: '2', max: '15', step: '1', inputmode: 'numeric', value: String(s.feedRows) });
   const mono = el('input', { id: 'setting-monochromeIcons', name: 'monochromeIcons', type: 'checkbox', checked: s.monochromeIcons });
   const showStatus = el('input', { id: 'setting-showStatus', name: 'showStatus', type: 'checkbox', checked: s.showStatus });
-  const newsBtn = el('input', { id: 'setting-newsButton', name: 'newsButton', type: 'checkbox', checked: newsEnabled() });
+  const newsBtn = el(
+    'select',
+    { id: 'setting-newsButton', name: 'newsButton', class: 'field' },
+    ['auto', 'true', 'false'].map((v) => el('option', { value: v, selected: v === String(s.newsButton) }, t(`settings.news.${v}`))),
+  );
   const server = state.server;
   const hosts = server && textInput('allowedHosts', server.allowedHosts, { autocapitalize: 'off', spellcheck: 'false', placeholder: 'pier.example.com, *.example.com' });
   const error = el('div', { class: 'error', role: 'alert' });
@@ -1046,7 +1050,7 @@ function openSettings() {
       el('label', { class: 'check' }, clock, t('settings.clock')),
       el('label', { class: 'check' }, mono, t('settings.mono')),
       el('label', { class: 'check' }, showStatus, t('settings.status')),
-      el('label', { class: 'check' }, newsBtn, t('settings.newsBtn')),
+      field(t('settings.newsBtn'), newsBtn),
     ),
     field(t('field.timeZone'), timeZone, t('settings.tzHint')),
     el('hr', { class: 'divider' }),
@@ -1080,8 +1084,7 @@ function openSettings() {
         showClock: clock.checked,
         timeZone: timeZone.value,
         monochromeIcons: mono.checked,
-        // Unangetastet bleibt „automatisch“ erhalten; nur eine bewusste Änderung legt den Wert fest.
-        newsButton: newsBtn.checked === newsEnabled() ? s.newsButton : newsBtn.checked,
+        newsButton: newsBtn.value,
         showStatus: showStatus.checked,
         fontFamily: fontFamily.value,
         fontSize: fontSize.value,

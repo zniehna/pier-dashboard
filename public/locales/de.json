@@ -263,7 +263,7 @@
   "settings.managePages": "Seiten verwalten …",
   "settings.mono": "Icons einfarbig (monochrom)",
   "settings.newTab": "Links in neuem Tab öffnen",
-  "settings.newsBtn": "Knopf für die Nachrichten (Deutschlandfunk)",
+  "settings.newsBtn": "Nachrichten-Knopf (Deutschlandfunk)",
   "settings.noteKey": "Notiz (Taste N)",
   "settings.openNote": "Notiz öffnen …",
   "settings.search": "Websuche",
@@ -310,5 +310,8 @@
   "val.timeZone": "{label} ist ungültig (z. B. Europe/Berlin oder auto)",
   "val.tooLong": "{label} ist zu lang",
   "val.tooLongMax": "{label} ist zu lang (max. {max} Zeichen)",
-  "val.username": "Benutzername: 3–32 Zeichen, nur Buchstaben, Ziffern, Punkt, Binde- und Unterstrich"
+  "val.username": "Benutzername: 3–32 Zeichen, nur Buchstaben, Ziffern, Punkt, Binde- und Unterstrich",
+  "settings.news.auto": "Automatisch (an bei deutscher Oberfläche)",
+  "settings.news.true": "Immer an",
+  "settings.news.false": "Aus"
 }
