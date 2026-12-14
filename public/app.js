@@ -312,8 +312,13 @@ function applySettings() {
 
 // Nachrichten-Knopf: sein Code wird erst geladen, wenn der Knopf eingeschaltet ist (und nach dem Seitenaufbau).
 let newsModule = null;
+// 'auto' (Standard): nur bei deutscher Oberfläche an, der Knopf spielt den Deutschlandfunk.
+function newsEnabled() {
+  const v = state.settings.newsButton;
+  return v === 'auto' ? language().split('-')[0] === 'de' : Boolean(v);
+}
 function applyNews() {
-  const on = Boolean(state.settings.newsButton);
+  const on = newsEnabled();
   $('#newsBtn').hidden = !on;
   if (on) {
     newsModule ??= import('./news.js').then((m) => (m.initNews($('#newsBtn')), m));
@@ -979,7 +984,7 @@ function openSettings() {
   const feedRows = el('input', { id: 'setting-feedRows', name: 'feedRows', class: 'field', type: 'number', min: '2', max: '15', step: '1', inputmode: 'numeric', value: String(s.feedRows) });
   const mono = el('input', { id: 'setting-monochromeIcons', name: 'monochromeIcons', type: 'checkbox', checked: s.monochromeIcons });
   const showStatus = el('input', { id: 'setting-showStatus', name: 'showStatus', type: 'checkbox', checked: s.showStatus });
-  const newsBtn = el('input', { id: 'setting-newsButton', name: 'newsButton', type: 'checkbox', checked: s.newsButton });
+  const newsBtn = el('input', { id: 'setting-newsButton', name: 'newsButton', type: 'checkbox', checked: newsEnabled() });
   const server = state.server;
   const hosts = server && textInput('allowedHosts', server.allowedHosts, { autocapitalize: 'off', spellcheck: 'false', placeholder: 'pier.example.com, *.example.com' });
   const error = el('div', { class: 'error', role: 'alert' });
@@ -1075,7 +1080,8 @@ function openSettings() {
         showClock: clock.checked,
         timeZone: timeZone.value,
         monochromeIcons: mono.checked,
-        newsButton: newsBtn.checked,
+        // Unangetastet bleibt „automatisch“ erhalten; nur eine bewusste Änderung legt den Wert fest.
+        newsButton: newsBtn.checked === newsEnabled() ? s.newsButton : newsBtn.checked,
         showStatus: showStatus.checked,
         fontFamily: fontFamily.value,
         fontSize: fontSize.value,

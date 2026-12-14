@@ -139,7 +139,8 @@ export const SETTING_RULES = {
   newTab: ['@field.newTab', bool],
   showClock: ['@field.clock', bool],
   monochromeIcons: ['@field.monoIcons', bool],
-  newsButton: ['@field.newsButton', bool],
+  // 'auto' = an bei deutscher Oberfläche (der Knopf spielt einen deutschen Sender), sonst aus; true/false erzwingt es.
+  newsButton: ['@field.newsButton', (v) => (v === 'auto' ? 'auto' : bool(v))],
   showStatus: ['@field.showStatus', bool],
   timeZone: [
     '@field.timeZone',

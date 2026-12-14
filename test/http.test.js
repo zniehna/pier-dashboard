@@ -206,9 +206,13 @@ test('Nachrichten: neueste Sendung, nur für Angemeldete, Feed wird gemerkt, Med
   assert.equal(feedHits, hits); // zweite Anfrage kommt aus dem Speicher
 
   // Knopf ist per Einstellung abschaltbar
-  assert.equal((await call('GET', '/api/state', { cookie: state.user })).json.settings.newsButton, true);
+  assert.equal((await call('GET', '/api/state', { cookie: state.user })).json.settings.newsButton, 'auto');
   const off = await call('PUT', '/api/settings', { cookie: state.user, body: { newsButton: false } });
   assert.equal(off.json.settings.newsButton, false);
+  const back = await call('PUT', '/api/settings', { cookie: state.user, body: { newsButton: 'auto' } });
+  assert.equal(back.json.settings.newsButton, 'auto');
+  const on = await call('PUT', '/api/settings', { cookie: state.user, body: { newsButton: true } });
+  assert.equal(on.json.settings.newsButton, true);
 });
 
 test('Erreichbarkeit: nur bei direktem Zugriff, nie für Loopback oder öffentliche Ziele', async () => {

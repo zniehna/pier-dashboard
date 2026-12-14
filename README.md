@@ -77,8 +77,8 @@ the server answers `421`. For the first setup open Pier by IP address or `localh
   address. Dashboard Icons and MDI are loaded from the jsDelivr CDN.
 - **News button:** the "DLF" button next to the search (icon only on phones) plays the latest news broadcast of
   Deutschlandfunk, a German public radio station (5–10 minutes, official podcast "Die Nachrichten", in German). The
-  server only reads the small feed; your browser loads the audio directly from the broadcaster. Can be switched
-  off in the settings.
+  server only reads the small feed; your browser loads the audio directly from the broadcaster. By default it is
+  shown only when the interface language is German; it can be switched on or off in the settings.
 - **News feeds:** a "News" section on every page (in edit mode with "＋ Feed"). RSS and Atom feeds appear as cards
   with a scrollable list; columns (at most) and visible items are set in the settings (default 3 and 5), narrow
   screens automatically get fewer columns. Feeds are only loaded when their page is shown.

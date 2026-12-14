@@ -8,7 +8,7 @@
   "showClock": true,
   "timeZone": "Europe/Berlin",
   "monochromeIcons": false,
-  "newsButton": true,
+  "newsButton": "auto",
   "showStatus": true,
   "feedColumns": 3,
   "feedRows": 5,
