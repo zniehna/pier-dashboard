@@ -174,7 +174,7 @@ Docker (Container-Einstellung `nesting=1,keyctl=1`, 512 MB RAM reichen).
   Hinter dem Cloudflare Tunnel zählt `CF-Connecting-IP`.
 - CSRF: `SameSite=Strict`, Header `X-Dashboard` und Prüfung von `Origin`/`Sec-Fetch-Site`. Host-Prüfung gegen
   DNS-Rebinding.
-- Begrenzungen: Größe von Anfragen (2 MB), Zahl der Einträge je Benutzer, Zeitlimits für langsame Verbindungen.
+- Begrenzungen: Größe von Anfragen (standardmäßig 2 MiB, 96 MiB für vollständige Wiederherstellungen), Zahl der Einträge je Benutzer, Zeitlimits für langsame Verbindungen.
 - Sicherheitsrelevante Ereignisse (Anmeldungen, Fehlversuche, Benutzeränderungen) stehen als JSON-Zeilen im Log, nie
   Passwörter.
 - Eine Schicht wie Cloudflare Access davor bleibt sinnvoll als zweite Absicherung.

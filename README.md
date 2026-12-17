@@ -167,7 +167,7 @@ The recommended way is the included `compose.yml`. On Proxmox it runs well in a 
   IP. Behind the Cloudflare Tunnel `CF-Connecting-IP` counts.
 - CSRF: `SameSite=Strict`, header `X-Dashboard` and checks of `Origin` / `Sec-Fetch-Site`. Host check against DNS
   rebinding.
-- Limits: request size (2 MB), number of entries per user, time limits for slow connections.
+- Limits: request size (2 MiB by default, 96 MiB for full restores), number of entries per user, time limits for slow connections.
 - Security-relevant events (sign-ins, failed attempts, user changes) are written to the log as JSON lines, never
   passwords.
 - A layer such as Cloudflare Access in front of Pier remains a sensible second line of defence.

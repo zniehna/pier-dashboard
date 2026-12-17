@@ -27,8 +27,8 @@ const text = (max, required = false) => (v, label) => {
 const url = (v, label) => {
   let s = String(v ?? '').trim();
   if (!s) throw bad('val.empty', { label });
-  if (s.length > 2000) throw bad('val.tooLong', { label });
   if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(s)) s = `http://${s}`;
+  if (s.length > 2000) throw bad('val.tooLong', { label });
   let parsed;
   try {
     parsed = new URL(s);

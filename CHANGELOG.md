@@ -1,6 +1,14 @@
 # Changelog
 
-## Unreleased
+## 0.2.3 (2026-12-17)
+
+- Preserve pages with identical titles and the title of a single page in new HTML backups.
+  Older exports cannot recover page information already lost during export.
+- Restore empty dashboards, settings and empty categories. Preserve spaces in URLs,
+  repeated spaces in names and line breaks in descriptions.
+- Cancel full restores when links were skipped or the HTML backup is incomplete.
+- Allow up to 96 MiB of JSON for authenticated full restores. Other request limits are unchanged.
+- Update the runtime images to Node 26.15.1 and Alpine 3.25.1.
 
 - README: added a note that the project is developed with AI assistance.
 

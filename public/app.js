@@ -1011,10 +1011,12 @@ function openSettings() {
     error.textContent = '';
     try {
       // Der Import-Code wird erst jetzt geladen, der Seitenaufruf bleibt davon unberührt.
-      const { runImport } = await import('./import.js');
+      const { runImport } = await import('./import.js?v=0.2.3');
       await runImport(await file.text(), { dialog, getState: () => state, getOverview: () => api('GET', '/api/overview'), mutate, toast, loadIconNames, suggestIconFrom });
     } catch (err) {
-      error.textContent = t('imp.failed', { reason: err.message });
+      const message = t('imp.failed', { reason: err.message });
+      if (error.isConnected && dialog.open) error.textContent = message;
+      else toast(message);
     } finally {
       importFile.value = '';
     }

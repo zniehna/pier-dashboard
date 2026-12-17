@@ -358,11 +358,22 @@ export function openStore(dataDir) {
     if (!body || typeof body !== 'object' || Array.isArray(body)) throw new HttpError(400, 'err.importFile');
     let total = 0;
     const pageName = (v) => clean(RULES.pages, { name: v }, { partial: false }).name;
-    const pages = new Set(listOf(body.pages, LIMITS.pages, '@group.pages').map(pageName));
+    const pages = listOf(body.pages, LIMITS.pages, '@group.pages').map(pageName);
+    // New backups can distinguish identical titles by position. Legacy files use names.
+    const pageOf = (item) => {
+      const name = item?.page ? pageName(item.page) : null;
+      const index = item?.pageIndex;
+      if (index !== undefined) {
+        if (!Number.isInteger(index) || !name || pages[index] !== name) throw new HttpError(400, 'err.importFile');
+        return index;
+      }
+      if (!name) return 0;
+      if (!pages.includes(name)) pages.push(name);
+      return pages.indexOf(name);
+    };
     const apps = listOf(body.apps, LIMITS.apps, '@group.apps').map((a) => {
       const { page_id: _ignored, ...rest } = clean(RULES.apps, a, { partial: false });
-      const page = a?.page ? pageName(a.page) : null;
-      if (page) pages.add(page);
+      const page = pageOf(a);
       return { ...rest, page };
     });
     const categories = listOf(body.categories, LIMITS.categories, '@group.categories').map((c) => {
@@ -370,28 +381,25 @@ export function openStore(dataDir) {
         clean(RULES.bookmarks, { ...b, category_id: 0 }, { partial: false }),
       );
       total += bookmarks.length;
-      const page = c?.page ? pageName(c.page) : null;
-      if (page) pages.add(page);
+      const page = pageOf(c);
       return { name: clean(RULES.categories, c, { partial: false }).name, page, bookmarks };
     });
     const podcasts = listOf(body.podcasts, LIMITS.podcasts, '@group.podcasts').map((po) => {
       const { page_id: _ignored, ...rest } = clean(RULES.podcasts, po, { partial: false });
-      const page = po?.page ? pageName(po.page) : null;
-      if (page) pages.add(page);
+      const page = pageOf(po);
       return { ...rest, page };
     });
     const feeds = listOf(body.feeds, LIMITS.feeds, '@group.feeds').map((f) => {
       const { page_id: _ignored, ...rest } = clean(RULES.feeds, f, { partial: false });
-      const page = f?.page ? pageName(f.page) : null;
-      if (page) pages.add(page);
+      const page = pageOf(f);
       return { ...rest, page };
     });
     if (total > LIMITS.bookmarks) throw new HttpError(400, 'err.tooManyBookmarks');
-    if (pages.size > LIMITS.pages) throw new HttpError(400, 'err.tooManyPages', { max: LIMITS.pages });
+    if (pages.length > LIMITS.pages) throw new HttpError(400, 'err.tooManyPages', { max: LIMITS.pages });
     const prefs = body.settings && typeof body.settings === 'object'
       ? clean(SETTING_RULES, pick(body.settings, USER_KEYS), { partial: true })
       : {};
-    return { apps, categories, pages: [...pages], podcasts, feeds, prefs };
+    return { apps, categories, pages, podcasts, feeds, prefs };
   };
 
   const user = (row) =>
@@ -475,20 +483,20 @@ export function openStore(dataDir) {
     exportAll(userId) {
       const s = state(userId);
       const pages = pagesOf(userId);
-      const pageName = new Map(pages.map((p) => [p.id, p.name]));
+      const location = new Map(pages.map((p, pageIndex) => [p.id, { page: p.name, pageIndex }]));
       const cols = (row, keys) => Object.fromEntries(keys.map((c) => [c, row[c]]));
       return {
         version: 2,
         settings: s.settings,
-        apps: loadApps(userId, null).map((a) => ({ ...cols(a, FIELDS.apps), page: pageName.get(a.page_id) })),
+        apps: loadApps(userId, null).map((a) => ({ ...cols(a, FIELDS.apps), ...location.get(a.page_id) })),
         pages: pages.map((p) => p.name),
         categories: loadCategories(userId, null).map((c) => ({
           name: c.name,
-          page: pageName.get(c.page_id),
+          ...location.get(c.page_id),
           bookmarks: c.bookmarks.map((b) => cols(b, ['name', 'url', 'icon'])),
         })),
-        podcasts: loadPodcasts(userId, null).map((po) => ({ name: po.name, feed_url: po.feed_url, page: pageName.get(po.page_id) })),
-        feeds: loadFeeds(userId, null).map((f) => ({ name: f.name, feed_url: f.feed_url, page: pageName.get(f.page_id) })),
+        podcasts: loadPodcasts(userId, null).map((po) => ({ name: po.name, feed_url: po.feed_url, ...location.get(po.page_id) })),
+        feeds: loadFeeds(userId, null).map((f) => ({ name: f.name, feed_url: f.feed_url, ...location.get(f.page_id) })),
       };
     },
 
@@ -557,15 +565,14 @@ export function openStore(dataDir) {
         db.prepare('DELETE FROM categories WHERE user_id = ?').run(userId);
         db.prepare('DELETE FROM pages WHERE user_id = ?').run(userId);
         db.prepare('DELETE FROM apps WHERE user_id = ?').run(userId);
-        const pageIds = new Map((pages.length ? pages : [DEFAULT_PAGE]).map((name) => [name, insert('pages', userId, { name })]));
-        const firstId = pageIds.values().next().value;
-        apps.forEach((a) => insert('apps', userId, { ...a, page_id: pageIds.get(a.page) ?? firstId }));
+        const pageIds = (pages.length ? pages : [DEFAULT_PAGE]).map((name) => insert('pages', userId, { name }));
+        apps.forEach((a) => insert('apps', userId, { ...a, page_id: pageIds[a.page] }));
         for (const c of categories) {
-          const categoryId = insert('categories', userId, { name: c.name, page_id: pageIds.get(c.page) ?? firstId });
+          const categoryId = insert('categories', userId, { name: c.name, page_id: pageIds[c.page] });
           c.bookmarks.forEach((b) => insert('bookmarks', userId, { ...b, category_id: categoryId }));
         }
-        podcasts.forEach((po) => insert('podcasts', userId, { ...po, page_id: pageIds.get(po.page) ?? firstId }));
-        feeds.forEach((f) => insert('feeds', userId, { ...f, page_id: pageIds.get(f.page) ?? firstId }));
+        podcasts.forEach((po) => insert('podcasts', userId, { ...po, page_id: pageIds[po.page] }));
+        feeds.forEach((f) => insert('feeds', userId, { ...f, page_id: pageIds[f.page] }));
         saveUserSettings(userId, prefs);
       });
     },

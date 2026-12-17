@@ -372,7 +372,7 @@ route('GET', '/api/export/notfall', 'user', (ctx) => {
 route('POST', '/api/import', 'user', (ctx) => {
   store.importAll(ctx.session.user.id, ctx.json);
   return fullState(ctx);
-});
+}, { max: 96 * 1024 * 1024 }); // Full restore only: up to 5,000 bookmarks plus apps, including JSON escaping.
 
 // Fügt Anwendungen und Lesezeichen hinzu, ohne vorhandene Daten anzutasten (Browser-Import mit Zuordnung).
 route('POST', '/api/import/bookmarks', 'user', (ctx) => {

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createStatusService, isInternalAddress } from '../server/status.js';
 
 test('Interne Adressen: privat ja, Loopback, Link-Local und öffentlich nein', () => {
-  for (const a of ['10.0.0.5', '192.168.1.45', '172.16.0.1', '172.31.255.1', '100.64.0.1', 'fd12::1', '::ffff:192.168.1.2']) assert.ok(isInternalAddress(a), a);
+  for (const a of ['10.0.0.5', '192.168.77.55', '172.16.0.1', '172.31.255.1', '100.64.0.1', 'fd12::1', '::ffff:192.168.1.2']) assert.ok(isInternalAddress(a), a);
   for (const a of ['127.0.0.1', '::1', '169.254.1.1', '172.32.0.1', '8.8.8.8', '100.128.0.1', 'fe80::1', '1.192.168.1.1']) assert.ok(!isInternalAddress(a), a);
 });
 
@@ -20,7 +20,7 @@ const make = (overrides = {}) => {
 test('Nur interne Ziele werden geprüft, alles andere bekommt keinen Status', async () => {
   const { service, log } = make();
   const out = await service.checkMany([
-    { key: 'a:1', url: 'https://192.168.1.45:8006/' },
+    { key: 'a:1', url: 'https://192.168.77.55:8006/' },
     { key: 'a:2', url: 'http://nas.lan/' },
     { key: 'a:3', url: 'https://github.com/' },
     { key: 'a:4', url: 'http://localhost:3000' },
@@ -31,7 +31,7 @@ test('Nur interne Ziele werden geprüft, alles andere bekommt keinen Status', as
     { key: 'b:9', url: 'http://192.168.1.2:9999' },
   ]);
   assert.deepEqual(out, { 'a:1': true, 'a:2': true, 'b:9': false });
-  assert.deepEqual(log.sort(), ['192.168.1.20:80', '192.168.1.2:9999', '192.168.1.45:8006']);
+  assert.deepEqual(log.sort(), ['192.168.1.20:80', '192.168.1.2:9999', '192.168.77.55:8006']);
 });
 
 test('Ergebnisse werden 30 s gemerkt', async () => {
@@ -63,7 +63,7 @@ test('Höchstens zehn Prüfungen gleichzeitig', async () => {
 test('Von außen: interne Adressen sind ohne Verbindung „nicht erreichbar“, öffentliche bekommen nichts', async () => {
   const { service, log } = make();
   const out = await service.awayMany([
-    { key: 'a:1', url: 'http://192.168.1.45:8006' },
+    { key: 'a:1', url: 'http://192.168.77.55:8006' },
     { key: 'a:2', url: 'http://nas.lan' },
     { key: 'a:3', url: 'https://github.com' },
     { key: 'a:4', url: 'http://127.0.0.1' },

@@ -435,7 +435,7 @@ test('HTML-Export: Podcasts und Feeds überstehen Export und Wiederherstellung',
 });
 
 test('Anwendungen: optionale externe Adresse (Standard https), Export und Import', withStore((store, uid) => {
-  store.create(uid, 'apps', { name: 'Proxmox', url: 'https://192.168.1.45:8006', url_ext: 'pve.example.com' });
+  store.create(uid, 'apps', { name: 'Proxmox', url: 'https://192.168.77.55:8006', url_ext: 'pve.example.com' });
   store.create(uid, 'apps', { name: 'Nur lokal', url: 'http://nas.lan' });
   const [pve, nas] = store.state(uid).apps;
   assert.equal(pve.url_ext, 'https://pve.example.com/'.replace(/\/$/, ''));
@@ -466,3 +466,45 @@ test('Notiz: eine je Benutzer, Leerraum löscht, zu lange wird abgelehnt', withS
   store.setNote(uid, ' \n ');
   assert.equal(store.hasNote(uid), false);
 }));
+
+test('HTML: gleiche Seitennamen, Leerzeichen in Adressen und mehrzeilige Beschreibung', async () => {
+  const { buildHtml, parseHtml, toDump } = await import('../public/netscape.js');
+  withStore((store, uid) => {
+    store.create(uid, 'pages', { name: 'Start' });
+    for (const [i, page] of store.state(uid).pages.entries()) {
+      const url = 'https://example.com/Meine Unterlagen/' + i;
+      const name = 'Test  ' + i;
+      const item = { name, page_id: page.id };
+      store.create(uid, 'apps', { ...item, url, url_ext: url + ' extern', description: 'A  & B\n  C' });
+      store.create(uid, 'categories', item);
+      const category_id = store.state(uid, page.id).categories[0].id;
+      store.create(uid, 'bookmarks', { category_id, name, url });
+      for (const kind of ['feeds', 'podcasts']) store.create(uid, kind, { ...item, feed_url: url });
+    }
+    const original = store.exportAll(uid);
+    const parsed = parseHtml(buildHtml(original));
+    assert.equal(parsed.skipped, 0);
+    const dump = toDump(parsed);
+    store.importAll(uid, dump);
+    assert.deepEqual(store.exportAll(uid), original);
+    dump.apps[1].pageIndex = 99;
+    assert.throws(() => store.importAll(uid, dump));
+    assert.deepEqual(store.exportAll(uid), original);
+  })();
+});
+
+test('HTML: einzelne umbenannte Seite, leere Kategorien und Einstellungen', async () => {
+  const { buildHtml, parseHtml, toDump } = await import('../public/netscape.js');
+  withStore((store, uid) => {
+    store.update(uid, 'pages', store.state(uid).page, { name: 'Büro  &  Co' });
+    store.updateSettings(uid, { title: 'Nur  Einstellungen' });
+    for (const empty of [true, false]) {
+      if (!empty) store.create(uid, 'categories', { name: 'Leer' });
+      const original = store.exportAll(uid);
+      const backup = buildHtml(original);
+      store.importAll(uid, { pages: ['Andere'], settings: { title: 'Neu' } });
+      store.importAll(uid, toDump(parseHtml(backup)));
+      assert.deepEqual(store.exportAll(uid), original);
+    }
+  })();
+});

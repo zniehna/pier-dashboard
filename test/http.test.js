@@ -293,6 +293,17 @@ test('Schreibende Anfragen: nur mit Header und eigenem Origin', async () => {
   assert.equal((await call('GET', '/api/state', { cookie: state.admin })).status, 200); // Server läuft weiter
 });
 
+test('Vollständige Wiederherstellung über 2 MiB mit allen 5000 Lesezeichen', async () => {
+  const bookmarks = Array.from({ length: 5000 }, (_, i) => ({
+    name: 'Link ' + i, url: 'https://example.com/' + i + '/' + 'a'.repeat(400),
+  }));
+  const body = { pages: ['Archiv'], categories: [{ name: 'Links', bookmarks }] };
+  assert.ok(Buffer.byteLength(JSON.stringify(body)) > 2 * 1024 * 1024);
+  const restored = await call('POST', '/api/import', { cookie: state.admin, body });
+  assert.equal(restored.status, 200);
+  assert.deepEqual(restored.json.categories[0].bookmarks.map(({ name, url }) => ({ name, url })), bookmarks);
+});
+
 test('Zurücksetzen, Abmelden und Löschen', async () => {
   const users = (await call('GET', '/api/users', { cookie: state.admin })).json.users;
   const gast = users.find((u) => u.username === 'gast');

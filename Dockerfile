@@ -1,9 +1,9 @@
 # Pier: small image. Node comes from the official image (pinned version) without npm, yarn
 # and corepack; the runtime is Alpine with libstdc++ and libatomic (needed by Node 26).
 # Check and raise the versions and digests before every release (Dependabot proposes updates).
-FROM docker.io/library/node:26.15.0-alpine3.25@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e AS node
+FROM docker.io/library/node:26.15.1-alpine3.25@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS node
 
-FROM docker.io/library/alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
+FROM docker.io/library/alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
 RUN apk add --no-cache libstdc++ libatomic \
  && adduser -D -H -u 1000 -s /sbin/nologin pier \
  && mkdir /data && chown pier:pier /data

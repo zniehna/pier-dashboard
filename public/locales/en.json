@@ -195,6 +195,7 @@
   "imp.intro": "Assign the folders in the file to categories. Existing data stays unchanged; entries are only added.",
   "imp.nOfM": "{n} of {total}",
   "imp.newCategory": "New category “{name}”",
+  "imp.incomplete": "Restore cancelled. Some links could not be read. Your data is unchanged.",
   "imp.noBookmarks": "No bookmarks were found in the file",
   "imp.noFolder": "No folder",
   "imp.onPage": "Create new categories and applications on page",

@@ -114,7 +114,7 @@ test('Seitenliste: Reihenfolge und leere Seiten bleiben erhalten, eine einzelne 
 
   const flat = buildHtml({ ...data, pages: ['Start'], categories: [{ name: 'S1', page: 'Start', bookmarks: [] }] });
   assert.ok(!flat.includes('"page"'));
-  assert.deepEqual(parseHtml(flat).pages, []);
+  assert.deepEqual(parseHtml(flat).pages, ['Start']);
 });
 
 test('Anwendungen je Seite: stehen im Seitenordner und kommen mit ihrer Seite zurück', () => {
@@ -169,4 +169,11 @@ test('Externe Adresse einer Anwendung übersteht den Rundlauf; bei Lesezeichen w
   assert.deepEqual(toDump(parseHtml(html)).apps, full.apps);
   const sneaky = html.replace('<DT><H3 DATA-DASHBOARD="apps">Applications</H3>', '<DT><H3>Lesezeichen</H3>');
   assert.equal('url_ext' in toDump(parseHtml(sneaky)).categories[0].bookmarks[0], false);
+});
+
+test('Abgeschnittene Sicherungen und verworfene Links sind erkennbar', () => {
+  const html = buildHtml(dump);
+  assert.equal(parseHtml(html.slice(0, html.lastIndexOf('</DL>'))).incomplete, true);
+  assert.equal(parseHtml(html.replace('http://x.lan', 'invalid')).skipped, 1);
+  assert.ok(!parseHtml(html).incomplete);
 });

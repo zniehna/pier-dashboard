@@ -1,7 +1,7 @@
 // Import von Lesezeichen-Dateien (Dialoge). Wird erst beim Importieren nachgeladen, damit der Seitenaufruf davon unberührt bleibt.
 import { el } from './lib.js';
 import { t } from './i18n.js';
-import { parseHtml, toDump } from './netscape.js';
+import { parseHtml, toDump } from './netscape.js?v=0.2.3';
 
 const normUrl = (u) => u.trim().toLowerCase().replace(/#.*$/, '').replace(/\/+$/, '');
 const host = (u) => {
@@ -26,12 +26,18 @@ export async function runImport(text, ctx) {
   }
 
   const parsed = parseHtml(text, { noFolder: t('imp.noFolder') });
-  if (!parsed.folders.some((f) => f.links.length) && !parsed.podcasts.length && !parsed.feeds.length) throw new Error(t('imp.noBookmarks'));
+  const hasLinks = parsed.folders.some((f) => f.links.length) || parsed.podcasts.length || parsed.feeds.length;
+  const hasStructure = parsed.dashboard && (parsed.settings || parsed.pages.length || parsed.folders.length);
+  if (!hasLinks && !hasStructure) throw new Error(t('imp.noBookmarks'));
 
   if (parsed.dashboard) {
     const mode = await chooseMode(parsed, ctx);
     if (!mode) return;
     if (mode === 'restore') {
+      if (parsed.incomplete || parsed.skipped || parsed.folders.some((f) => f.loose)) {
+        dialog.close();
+        throw new Error(t('imp.incomplete'));
+      }
       if (!confirm(t('imp.confirmRestore'))) return;
       await mutate('POST', '/api/import', toDump(parsed));
       dialog.close();
@@ -60,7 +66,7 @@ function chooseMode(parsed, { dialog }) {
         el('p', { class: 'hint' }, t(feeds ? 'imp.backupBodyFeeds' : 'imp.backupBody', { links, feeds })),
         feeds ? el('p', { class: 'hint' }, t('imp.feedsNote')) : null,
         button(t('imp.restoreBtn'), 'restore', 'btn primary'),
-        button(t('imp.addBtn'), 'add'),
+        links > 0 && button(t('imp.addBtn'), 'add'),
         el('div', { class: 'actions' }, button(t('common.cancel'), null)),
       ),
     );

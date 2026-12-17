@@ -195,6 +195,7 @@
   "imp.intro": "Ordner aus der Datei den Kategorien zuordnen. Vorhandene Daten bleiben unverändert, es wird nur hinzugefügt.",
   "imp.nOfM": "{n} von {total}",
   "imp.newCategory": "Neue Kategorie „{name}“",
+  "imp.incomplete": "Wiederherstellung abgebrochen. Nicht alle Links konnten eingelesen werden. Deine Daten bleiben unverändert.",
   "imp.noBookmarks": "In der Datei wurden keine Lesezeichen gefunden",
   "imp.noFolder": "Ohne Ordner",
   "imp.onPage": "Neue Kategorien und Anwendungen anlegen auf Seite",

@@ -37,6 +37,7 @@ export function buildHtml(data, labels = {}) {
     '<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">\n',
     `<META NAME="dashboard-export" CONTENT="${FORMAT_VERSION}">\n`,
   ];
+  if (data.pages?.length === 1) out.push(`<META NAME="dashboard-single" CONTENT="${esc(data.pages[0])}">\n`);
   if (data.settings && typeof data.settings === 'object') {
     out.push(`<META NAME="dashboard-settings" CONTENT="${esc(JSON.stringify(data.settings))}">\n`);
   }
@@ -71,12 +72,13 @@ export function buildHtml(data, labels = {}) {
   if (manyPages) {
     // Mehrere Seiten: jede als Ordner in Seitenreihenfolge (auch leere), Kategorien ohne bekannte Seite zuerst.
     for (const c of categories) if (!knownPages.has(c.page)) category(c, '  ');
-    for (const name of data.pages) {
+    for (const [index, name] of data.pages.entries()) {
+      const belongs = (item) => (item.pageIndex ?? data.pages.indexOf(item.page)) === index;
       out.push(`  <DT><H3 DATA-DASHBOARD="page">${esc(name)}</H3>\n  <DL><p>\n`);
-      appsFolder(allApps.filter((a) => a.page === name), '    ');
-      feedFolder('podcasts', L.podcasts, allPodcasts.filter((f) => f.page === name), '    ');
-      feedFolder('feeds', L.feeds, allFeeds.filter((f) => f.page === name), '    ');
-      for (const c of categories) if (c.page === name) category(c, '    ');
+      appsFolder(allApps.filter(belongs), '    ');
+      feedFolder('podcasts', L.podcasts, allPodcasts.filter(belongs), '    ');
+      feedFolder('feeds', L.feeds, allFeeds.filter(belongs), '    ');
+      for (const c of categories) if (belongs(c)) category(c, '    ');
       out.push('  </DL><p>\n');
     }
   } else {
@@ -135,23 +137,40 @@ const TOKEN_RE = /<!--[\s\S]*?-->|<(\/?)([a-z][a-z0-9]*)((?:"[^"]*"|'[^']*'|[^>"
 export function parseHtml(html, { noFolder = 'No folder' } = {}) {
   const result = { dashboard: null, settings: null, pages: [], folders: [], podcasts: [], feeds: [], skipped: 0 };
   const stack = []; // je geöffnetem <DL> der zugehörige Ordner (oder null für die Wurzel)
+  let complete = false;
   let pending = null; // Ordner, dessen <H3> gelesen wurde und dessen <DL> noch folgt
   let capture = null; // { kind: 'h3' | 'a' | 'dd', attrs, text }
   let last = null; // zuletzt gelesener Link (für <DD>)
   let rootFolder = null;
 
+  const label = (text) => result.dashboard ? decode(text).trim() : squash(text);
+  const validUrl = (s) => {
+    if (!result.dashboard) return /^https?:\/\/\S+$/i.test(s) && s.length <= LIMITS.url;
+    if (s.length > LIMITS.url || !/^https?:\/\//i.test(s)) return false;
+    try {
+      new URL(s);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
   const folderFor = (name, attrs) => {
     // Seitenordner sind nur Behälter: sie geben ihren Namen an die Kategorien darin weiter, erscheinen aber selbst nicht in der Liste.
     const parent = stack.findLast((f) => f && !f.container) ?? null;
-    const page = stack.findLast((f) => f?.container)?.page ?? null;
+    const container = stack.findLast((f) => f?.container);
+    const page = container?.page ?? null;
+    const position = container?.position ?? {};
     if (attrs['data-dashboard'] === 'page') {
-      if (!result.pages.includes(name)) result.pages.push(name);
-      return { container: true, page: name, parts: parent?.parts ?? [] };
+      const index = result.pages.length;
+      const repeated = result.pages.includes(name);
+      result.pages.push(name);
+      return { container: true, page: name, position: repeated ? { pageIndex: index } : {}, parts: parent?.parts ?? [] };
     }
-    if (['podcasts', 'feeds'].includes(attrs['data-dashboard'])) return { kind: attrs['data-dashboard'], page, parts: [] };
+    if (['podcasts', 'feeds'].includes(attrs['data-dashboard'])) return { kind: attrs['data-dashboard'], page, ...position, parts: [] };
     const skipLevel = /^(true|1)$/i.test(attrs.personal_toolbar_folder ?? '');
     const parts = [...(parent?.parts ?? []), ...(skipLevel ? [] : [name])];
-    const folder = { name: parts.join(' / ') || name, parts, apps: attrs['data-dashboard'] === 'apps', page, links: [] };
+    const folder = { name: parts.join(' / ') || name, parts, apps: attrs['data-dashboard'] === 'apps', page, ...position, links: [] };
     result.folders.push(folder);
     return folder;
   };
@@ -161,20 +180,20 @@ export function parseHtml(html, { noFolder = 'No folder' } = {}) {
     const { kind, attrs, text } = capture;
     capture = null;
     if (kind === 'h3') {
-      pending = folderFor(squash(text) || 'Ohne Namen', attrs);
+      pending = folderFor(label(text) || 'Ohne Namen', attrs);
     } else if (kind === 'a') {
       const folder = stack.findLast((f) => f && !f.container) ?? (rootFolder ??= (result.folders.push({ name: noFolder, loose: true, parts: [], apps: false, page: null, links: [] }), result.folders.at(-1)));
       const url = (attrs.href ?? '').trim();
-      if (!/^https?:\/\/\S+$/i.test(url) || url.length > LIMITS.url) {
+      if (!validUrl(url)) {
         result.skipped += 1;
         last = null;
         return;
       }
       if (folder.kind) {
-        result[folder.kind].push({ name: squash(text).slice(0, LIMITS.name), feed_url: url, page: folder.page });
+        result[folder.kind].push({ name: label(text).slice(0, LIMITS.name), feed_url: url, page: folder.page, ...(folder.pageIndex !== undefined && { pageIndex: folder.pageIndex }) });
         return;
       }
-      let name = squash(text);
+      let name = label(text);
       if (!name) {
         try {
           name = new URL(url).hostname;
@@ -185,10 +204,13 @@ export function parseHtml(html, { noFolder = 'No folder' } = {}) {
       const icon = (attrs['data-icon'] ?? '').trim();
       last = { name: name.slice(0, LIMITS.name), url, icon: icon.length <= LIMITS.icon && ICON_RE.test(icon) ? icon : '', description: '' };
       const ext = (attrs['data-url-ext'] ?? '').trim();
-      if (folder.apps && /^https?:\/\/\S+$/i.test(ext) && ext.length <= LIMITS.url) last.url_ext = ext;
+      if (folder.apps && ext) {
+        if (validUrl(ext)) last.url_ext = ext;
+        else if (result.dashboard) result.skipped++;
+      }
       folder.links.push(last);
     } else if (kind === 'dd' && last) {
-      last.description = squash(text).slice(0, LIMITS.description);
+      last.description = label(text).slice(0, LIMITS.description);
     }
   };
 
@@ -214,17 +236,21 @@ export function parseHtml(html, { noFolder = 'No folder' } = {}) {
       if (a.name === 'dashboard-export') {
         const v = Number(a.content);
         if (Number.isInteger(v) && v > 0) result.dashboard = v;
+      } else if (a.name === 'dashboard-single' && a.content) {
+        result.pages.push(a.content);
       } else if (a.name === 'dashboard-settings') {
         try {
           const parsed = JSON.parse(a.content);
           if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) result.settings = parsed;
         } catch {
-          // beschädigte Einstellungen werden ignoriert
+          result.incomplete = true;
         }
       }
     } else if (tag === 'dl') {
-      if (closing) stack.pop();
-      else {
+      if (closing) {
+        stack.pop();
+        if (!stack.length) complete = true;
+      } else {
         stack.push(pending);
         pending = null;
       }
@@ -237,19 +263,21 @@ export function parseHtml(html, { noFolder = 'No folder' } = {}) {
     }
   }
   finish();
+  if (result.dashboard && (!complete || stack.length)) result.incomplete = true;
   return result;
 }
 
 // Wandelt eine eigene Datei in das Importformat des Servers („Sicherung wiederherstellen“).
 export function toDump(parsed) {
-  const apps = parsed.folders.filter((f) => f.apps).flatMap((f) => f.links.map((l) => (f.page ? { ...l, page: f.page } : l)));
+  const location = (f) => f.page ? { page: f.page, ...(f.pageIndex !== undefined && { pageIndex: f.pageIndex }) } : {};
+  const apps = parsed.folders.filter((f) => f.apps).flatMap((f) => f.links.map((l) => ({ ...l, ...location(f) })));
   return {
     ...(parsed.settings && { settings: parsed.settings }),
     apps,
     pages: parsed.pages,
     categories: parsed.folders
       .filter((f) => !f.apps && !f.loose)
-      .map((f) => ({ name: f.name, ...(f.page && { page: f.page }), bookmarks: f.links.map(({ name, url, icon }) => ({ name, url, icon })) })),
+      .map((f) => ({ name: f.name, ...location(f), bookmarks: f.links.map(({ name, url, icon }) => ({ name, url, icon })) })),
     ...(parsed.podcasts.length && { podcasts: parsed.podcasts.map(({ page, ...po }) => ({ ...po, ...(page && { page }) })) }),
     ...(parsed.feeds.length && { feeds: parsed.feeds.map(({ page, ...f }) => ({ ...f, ...(page && { page }) })) }),
   };
