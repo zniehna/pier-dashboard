@@ -45,3 +45,30 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+
+  github-release:
+    # Creates the GitHub Release page for the tag, with the matching CHANGELOG.md section as text.
+    needs: image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="${TAG#v}"
+          awk -v v="$version" '
+            $1 == "##" && $2 == v { on = 1; next }
+            $1 == "##" { on = 0 }
+            on
+          ' CHANGELOG.md > notes.md
+          if [ ! -s notes.md ]; then echo "No CHANGELOG.md section for $version" >&2; exit 1; fi
+          sed -i '/./,$!d' notes.md
+          printf '\nImage: `ghcr.io/%s:%s` (also `:%s`, `:latest`).\n' \
+            "${GITHUB_REPOSITORY}" "$version" "${version%.*}" >> notes.md
+          gh release create "$TAG" --verify-tag --title "Pier $version" --notes-file notes.md
