@@ -102,6 +102,8 @@
   "err.forbidden": "Verboten",
   "err.hostDenied": "Host nicht erlaubt",
   "err.hostSelf": "Der aktuelle Host ({host}) muss in den erlaubten Hostnamen stehen, sonst sperrst du dich aus. Zum Ändern ruf Pier über die IP-Adresse oder localhost auf.",
+  "err.saveReachable": "Pier ist jetzt erreichbar. Speichern unbestätigt. Bitte vor einem neuen Versuch die Seite neu laden und den Eintrag prüfen.",
+  "err.saveUnconfirmed": "Die Verbindung zu Pier konnte nicht bestätigt werden. Speichern unbestätigt. Bitte vor einem neuen Versuch die Seite neu laden und den Eintrag prüfen.",
   "err.http": "Fehler {status}",
   "err.importData": "Ungültige Importdaten",
   "err.importFile": "Ungültige Importdatei",

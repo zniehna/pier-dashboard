@@ -24,8 +24,8 @@ let availableLocales = [];
 // Jede Änderung liefert den kompletten neuen Zustand zurück (Kategorien der offenen Seite; ?page sagt dem Server, welche).
 const withPage = (url) => (state?.page ? `${url}${url.includes('?') ? '&' : '?'}page=${state.page}` : url);
 
-async function mutate(method, url, body, { rerender = true } = {}) {
-  state = await api(method, withPage(url), body);
+async function mutate(method, url, body, { rerender = true, checkSave = false } = {}) {
+  state = await api(method, withPage(url), body, { checkSave });
   pageCache.clear(); // eine Änderung kann auch andere Seiten betreffen (Verschieben, Löschen)
   pageCache.set(state.page, pageContent());
   rememberPage();
@@ -757,11 +757,11 @@ function iconField(initial, getName) {
 }
 
 const TYPES = {
-  apps: { title: t('type.app'), icon: true, url: true, url_ext: true, description: true, page: true },
-  bookmarks: { title: t('type.bookmark'), icon: true, url: true, category: true },
-  categories: { title: t('type.category'), page: true },
-  podcasts: { title: t('type.podcast'), feed_url: true, page: true },
-  feeds: { title: t('type.feed'), feed_url: true, page: true },
+  apps: { title: '@type.app', icon: true, url: true, url_ext: true, description: true, page: true },
+  bookmarks: { title: '@type.bookmark', icon: true, url: true, category: true },
+  categories: { title: '@type.category', page: true },
+  podcasts: { title: '@type.podcast', feed_url: true, page: true },
+  feeds: { title: '@type.feed', feed_url: true, page: true },
 };
 
 function openEditor(type, item = null, defaults = {}) {
@@ -860,13 +860,19 @@ function openEditor(type, item = null, defaults = {}) {
     if (icon) body.icon = icon.input.value;
     if (category) body.category_id = Number(category.value);
     if (page) body.page_id = Number(page.value);
+    const save = form.querySelector('button[type="submit"]');
+    if (save.disabled) return;
+    save.disabled = true;
+    error.textContent = '';
     try {
       const before = state.page;
-      await mutate(item ? 'PUT' : 'POST', item ? `/api/${type}/${item.id}` : `/api/${type}`, body);
+      await mutate(item ? 'PUT' : 'POST', item ? `/api/${type}/${item.id}` : `/api/${type}`, body, { checkSave: true });
       dialog.close();
       if (page && before === state.page && Number(page.value) !== state.page) toast(t('toast.movedTo', { name: state.pages.find((p) => p.id === Number(page.value))?.name }));
     } catch (err) {
       error.textContent = err.message;
+    } finally {
+      save.disabled = false;
     }
   });
 

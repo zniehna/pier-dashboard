@@ -72,6 +72,9 @@ antwortet der Server mit `421`. Beim ersten Einrichten per IP-Adresse oder `loca
 - **Stift-Knopf** (Bearbeiten, oben neben dem Zahnrad; ein Haken beendet den Modus) schaltet den Editiermodus ein:
   Griff `⠿` zum Sortieren (Lesezeichen lassen sich auch zwischen Kategorien verschieben), `✎` zum Ändern, `＋` zum
   Hinzufügen.
+- **Speichern unbestätigt** bedeutet, dass die Antwort auf den Speicherversuch fehlt oder unlesbar ist.
+  Pier prüft bis zu drei Sekunden lang die Erreichbarkeit und lässt den Dialog offen. Kopiere bei Bedarf
+  deine Eingaben, lade die Seite neu und prüfe den Eintrag, bevor du erneut speicherst.
 - **Suche:** Taste `/` fokussiert das Feld, Enter öffnet den ersten Treffer; ohne Treffer wird im Web gesucht.
 - **Icons:** `di:proxmox` ([Dashboard Icons](https://github.com/homarr-labs/dashboard-icons)), `mdi:home` (Material
   Design Icons) oder eine Bild-URL. Eigene Bilder lassen sich nicht hochladen; sie müssen unter einer Adresse

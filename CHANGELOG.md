@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.4 (2026-12-21)
+
+- Show translated titles when adding or editing applications, bookmarks, categories, podcasts and feeds.
+- If a save response is lost or unreadable, check whether Pier is reachable and keep the editor open.
+  Saving is never retried automatically. Prevent duplicate submissions while a save or check is pending.
+
 ## 0.2.3 (2026-12-17)
 
 - Preserve pages with identical titles and the title of a single page in new HTML backups.

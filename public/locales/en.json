@@ -102,6 +102,8 @@
   "err.forbidden": "Forbidden",
   "err.hostDenied": "Host not allowed",
   "err.hostSelf": "The current host ({host}) must be in the allowed host names, otherwise you lock yourself out. To change this, open Pier via its IP address or localhost.",
+  "err.saveReachable": "Pier is reachable now. Save unconfirmed. Reload the page and check the entry before trying again.",
+  "err.saveUnconfirmed": "Could not verify the connection to Pier. Save unconfirmed. Reload the page and check the entry before trying again.",
   "err.http": "Error {status}",
   "err.importData": "Invalid import data",
   "err.importFile": "Invalid import file",

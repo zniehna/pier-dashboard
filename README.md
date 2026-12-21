@@ -71,6 +71,9 @@ the server answers `421`. For the first setup open Pier by IP address or `localh
 
 - **Pencil button** (edit, next to the gear; a check mark ends editing) toggles edit mode: handle `⠿` to sort
   (bookmarks can also be moved between categories), `✎` to change, `＋` to add.
+- **Save unconfirmed** means the save response was lost or unreadable. Pier checks connectivity for up to
+  three seconds and keeps the editor open. Copy any input you want to keep, reload the page and check
+  the entry before saving again.
 - **Search:** key `/` focuses the field, Enter opens the first match; with no match the web is searched.
 - **Icons:** `di:proxmox` ([Dashboard Icons](https://github.com/homarr-labs/dashboard-icons)), `mdi:home`
   (Material Design Icons) or an image URL. Uploading images is not supported; they must be reachable under an

@@ -1,6 +1,6 @@
 {
   "name": "pier-dashboard",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "Pier: a small self-hosted link dashboard with editing right in the UI",
   "license": "MIT",
   "type": "module",
