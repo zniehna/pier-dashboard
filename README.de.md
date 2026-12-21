@@ -61,6 +61,9 @@ Umgebungsvariablen:
 
 ## Einstellungen
 
+Neben der Überschrift steht die Version des laufenden Pier-Servers. Ein Klick auf die Versionsnummer
+öffnet die zugehörigen Versionshinweise auf GitHub in einem neuen Tab.
+
 Alles Weitere stellst du im UI unter ⚙ ein. Gespeichert wird es in der Datenbank in `data/`, die nicht im Repository
 liegt. Die Standardwerte stehen in `config.default.json`; Werte aus dem UI überschreiben sie.
 

@@ -61,6 +61,9 @@ Environment variables:
 
 ## Settings
 
+The version next to the Settings heading comes from the running Pier server. Select it to open the
+corresponding release notes on GitHub in a new tab.
+
 Everything else is set in the UI under ⚙. Settings are stored in the database in `data/` (not in the
 repository). Defaults live in `config.default.json`; values set in the UI override them.
 

@@ -89,6 +89,7 @@ test('Ersteinrichtung: erster Benutzer wird Administrator, danach gesperrt', asy
   assert.equal((await call('POST', '/api/auth/setup', { body: { username: 'zweiter', password: 'ein-gutes-Passwort' } })).status, 403);
   const st = await call('GET', '/api/state', { cookie: state.admin });
   assert.equal(st.json.user.role, 'admin');
+  assert.equal(st.json.version, JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version);
   assert.ok(st.json.server);
 });
 

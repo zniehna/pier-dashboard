@@ -953,6 +953,7 @@ function openPages() {
 function openSettings() {
   const s = state.settings;
   const title = textInput('title', s.title, { maxlength: 60 });
+  title.autofocus = true;
   const theme = el(
     'select',
     { id: 'setting-theme', name: 'theme', class: 'field' },
@@ -1034,7 +1035,12 @@ function openSettings() {
   const form = el(
     'form',
     { method: 'dialog' },
-    el('h2', {}, t('settings.title')),
+    el('h2', {}, t('settings.title'), state.version && el('a', {
+      class: 'settings-version',
+      href: `https://github.com/zniehna/pier-dashboard/releases/tag/v${encodeURIComponent(state.version)}`,
+      target: '_blank', rel: 'noopener noreferrer',
+      title: t('settings.releaseNotes'),
+    }, `v${state.version}`)),
     field(t('field.title'), title),
       field(t('field.language'), languageSelect),
     el('div', { class: 'grid-fields' }, field(t('field.theme'), theme), field(t('field.accent'), accentPicker)),

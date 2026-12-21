@@ -273,6 +273,7 @@
   "settings.searchHint": "Used when the search has no match. %s stands for the search term.",
   "settings.server": "Server (administrators only)",
   "settings.status": "Show availability of internal addresses",
+  "settings.releaseNotes": "View release notes on GitHub",
   "settings.title": "Settings",
   "settings.tzAuto": "Automatic (browser time zone)",
   "settings.tzHint": "For the clock and the greeting. Default: Europe/Berlin. “Automatic” uses the browser time zone; Firefox with fingerprint protection wrongly reports UTC there.",

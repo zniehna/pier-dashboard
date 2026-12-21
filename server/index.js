@@ -1,4 +1,5 @@
 import http from 'node:http';
+import pkg from '../package.json' with { type: 'json' };
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -143,6 +144,7 @@ const toId = (v) => {
 const pageParam = (ctx) => Number(ctx.query.get('page')) || null;
 const fullState = (ctx, pageId = pageParam(ctx)) => ({
   ...store.state(ctx.session.user.id, pageId),
+  version: pkg.version,
   user: { username: ctx.session.user.username, role: ctx.session.user.role },
   local: isLocal(ctx.req),
   hasNote: store.hasNote(ctx.session.user.id),

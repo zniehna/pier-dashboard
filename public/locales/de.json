@@ -273,6 +273,7 @@
   "settings.searchHint": "Wird genutzt, wenn die Suche keinen Treffer hat. %s steht für den Suchbegriff.",
   "settings.server": "Server (nur Administratoren)",
   "settings.status": "Erreichbarkeit interner Adressen anzeigen",
+  "settings.releaseNotes": "Änderungen auf GitHub ansehen",
   "settings.title": "Einstellungen",
   "settings.tzAuto": "Automatisch (Zeitzone des Browsers)",
   "settings.tzHint": "Für Uhr und Begrüßung. Standard: Europe/Berlin. „Automatisch“ nutzt die Zeitzone des Browsers; Firefox mit Fingerabdruckschutz meldet dort fälschlich UTC.",
