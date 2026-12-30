@@ -542,6 +542,7 @@ window.addEventListener('resize', () => {
   resizeTimer = setTimeout(fitCategoryWidth, 100);
 });
 document.fonts?.ready?.then(fitCategoryWidth);
+document.addEventListener('dashboard:status', fitCategoryWidth);
 
 /* ---------- Drag & Drop ---------- */
 

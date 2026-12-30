@@ -79,6 +79,7 @@ function paint() {
     dot.setAttribute('aria-label', dot.title);
     node.querySelector('.name')?.after(dot);
   }
+  document.dispatchEvent(new Event('dashboard:status')); // die Punkte brauchen Platz: Spaltenbreite neu messen
 }
 
 export async function updateStatus() {
@@ -105,4 +106,5 @@ export function clearStatus() {
   known.clear();
   device.clear();
   document.querySelectorAll('.status').forEach((n) => n.remove());
+  document.dispatchEvent(new Event('dashboard:status'));
 }

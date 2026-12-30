@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.5 (2026-12-30)
+
+- Fix application names being cut off with "…" when status dots are shown: the column width is now
+  measured again after the dots appear.
+- Show the running Pier version in the settings, linked to its release notes.
+
 ## 0.2.4 (2026-12-21)
 
 - Show translated titles when adding or editing applications, bookmarks, categories, podcasts and feeds.
