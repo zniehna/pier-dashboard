@@ -652,6 +652,10 @@ label.check input { width: 19px; height: 19px; accent-color: var(--accent); curs
 .feed-hint.error { color: var(--danger); }
 
 /* Erreichbarkeit interner Adressen (nur im eigenen Netz) */
+/* Beim Messen steht der Platzhalter immer anstelle des echten Punkts. */
+.measure-status > .tile > .status { display: none; }
+.measure-status > .tile::after { content: ""; }
+.measure-status > .tile::after,
 .status { flex: none; width: 8px; height: 8px; border-radius: 50%; }
 .status.up { background: #3fb96b; }
 .status.down { background: var(--danger); }

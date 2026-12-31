@@ -490,7 +490,7 @@ function render() {
 let statusModule = null;
 function applyStatus() {
   if (state.settings.showStatus) {
-    statusModule ??= import('./status.js');
+    statusModule ??= import('./status.js?v=0.2.6');
     statusModule.then((m) => m.updateStatus());
   } else {
     statusModule?.then((m) => m.clearStatus());
@@ -517,9 +517,13 @@ const rowWidth = (row, name) => row.offsetWidth - name.offsetWidth + textWidth(n
 
 function fitCategoryWidth() {
   const tiles = $('#tiles');
-  if (tiles) {
+  // Während der Suche sind ausgeblendete Kacheln nicht messbar.
+  if (tiles && !tiles.querySelector('.tile[hidden]')) {
     let widest = 0;
+    // Auch beim ersten Rendern Platz für später eintreffende Statuspunkte messen.
+    tiles.classList.toggle('measure-status', state.settings.showStatus);
     for (const tile of tiles.children) widest = Math.max(widest, rowWidth(tile, tile.querySelector('.name')));
+    tiles.classList.remove('measure-status');
     tiles.style.setProperty('--app', clampApp(widest));
   }
   const cats = $('#cats');

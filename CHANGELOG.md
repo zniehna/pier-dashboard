@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.6 (2026-12-31)
+
+- Reserve room for status dots when measuring application columns on initial load,
+  even before connectivity checks complete.
+- Keep column widths stable when a search hides the widest application.
+- Version the status module URL so browsers request the updated script after an upgrade.
+
 ## 0.2.5 (2026-12-30)
 
 - Fix application names being cut off with "…" when status dots are shown: the column width is now
